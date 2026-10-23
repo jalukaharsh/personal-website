@@ -1,0 +1,233 @@
+---
+import { t, getLocaleFromUrl } from '../i18n/utils';
+
+interface Props {
+  /** Every tag to offer, most-used first. */
+  tags: { tag: string; count: number }[];
+}
+
+const { tags } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
+---
+
+{tags.length > 0 && (
+  <details class="tag-panel" data-tag-filter open>
+    <summary class="tag-panel-title">
+      {t(locale, 'filter.tags')} <span class="tag-panel-total">({tags.length})</span>
+    </summary>
+
+    <div class="tag-clear-row" hidden>
+      <button type="button" class="tag-clear" data-clear>{t(locale, 'filter.clear')}</button>
+    </div>
+
+    <ul class="tag-list">
+      {tags.map(({ tag, count }) => (
+        <li>
+          <a class="tag-link" href={`/tags/${tag}`} data-tag={tag}>
+            <span class="tag-name">{tag}</span>
+            <span class="tag-count" data-count>{count}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </details>
+)}
+
+<style>
+  .tag-panel-title {
+    margin-bottom: var(--spacing-3);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+  }
+
+  .tag-panel-total {
+    margin-left: 0.25rem;
+  }
+
+  .tag-panel:not([open]) .tag-panel-title {
+    margin-bottom: 0;
+  }
+
+  .tag-clear-row[hidden] {
+    display: none;
+  }
+
+  .tag-clear-row {
+    margin-bottom: var(--spacing-2);
+  }
+
+  .tag-clear {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-interactive);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-normal);
+    cursor: pointer;
+  }
+
+  .tag-clear:hover {
+    text-decoration: underline;
+  }
+
+  .tag-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tag-link {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-4);
+    padding: 0.125rem 0;
+    color: var(--color-text-on-dark);
+    font-size: var(--font-size-sm);
+    text-decoration: none;
+  }
+
+  .tag-link:hover,
+  .tag-link:focus-visible {
+    color: var(--color-interactive);
+  }
+
+  .tag-count {
+    color: var(--color-text-muted);
+  }
+
+  .tag-link[aria-pressed='true'] {
+    color: var(--color-interactive);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .tag-link[aria-pressed='true'] .tag-count {
+    color: inherit;
+  }
+
+  .tag-link[aria-disabled='true'] {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  /* On wide screens the panel is a fixed sidebar, so the summary is just a heading. */
+  @media (min-width: 1024px) {
+    .tag-panel {
+      position: sticky;
+      top: 7rem;
+      max-height: calc(100vh - 9rem);
+      overflow-y: auto;
+      padding-right: var(--spacing-3);
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-text-muted) transparent;
+    }
+
+    .tag-panel-title {
+      pointer-events: none;
+      cursor: default;
+      list-style: none;
+    }
+
+    .tag-panel-title::-webkit-details-marker {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  // Progressive enhancement: without JS the tag chips are plain links to /tags/<tag>.
+  // With JS they become toggles that filter the list in place; several can be active (a post
+  // must carry all of them) and the selection lives in the URL as ?tag=a&tag=b.
+  const panel = document.querySelector<HTMLDetailsElement>('[data-tag-filter]');
+
+  if (panel) {
+    const chips = [...panel.querySelectorAll<HTMLAnchorElement>('a[data-tag]')];
+    const items = [...document.querySelectorAll<HTMLElement>('.post-item')];
+    const countLabel = document.querySelector<HTMLElement>('[data-post-count]');
+    const emptyState = document.querySelector<HTMLElement>('[data-filter-empty]');
+    const clearButton = panel.querySelector<HTMLButtonElement>('[data-clear]')!;
+
+    const knownTags = new Set(chips.map((chip) => chip.dataset.tag!));
+    const tagsOf = new Map(items.map((item) => [item, new Set((item.dataset.tags ?? '').split(',').filter(Boolean))]));
+    let selected = new Set<string>();
+
+    const matches = (item: HTMLElement, tags: Set<string>) => [...tags].every((tag) => tagsOf.get(item)!.has(tag));
+
+    function render() {
+      const visible = items.filter((item) => matches(item, selected));
+      items.forEach((item) => (item.hidden = !visible.includes(item)));
+
+      for (const chip of chips) {
+        const tag = chip.dataset.tag!;
+        const on = selected.has(tag);
+        const withTag = on ? selected : new Set([...selected, tag]);
+        const count = items.filter((item) => matches(item, withTag)).length;
+        chip.setAttribute('aria-pressed', String(on));
+        chip.querySelector('[data-count]')!.textContent = String(count);
+        if (!on && count === 0) chip.setAttribute('aria-disabled', 'true');
+        else chip.removeAttribute('aria-disabled');
+      }
+
+      clearButton.parentElement!.hidden = selected.size === 0;
+      if (emptyState) emptyState.hidden = visible.length !== 0;
+      if (countLabel) {
+        const label = visible.length === 1 ? countLabel.dataset.singular : countLabel.dataset.plural;
+        countLabel.textContent = `${visible.length} ${label}`;
+      }
+    }
+
+    function readUrl() {
+      const tags = new URLSearchParams(location.search).getAll('tag').filter((tag) => knownTags.has(tag));
+      selected = new Set(tags);
+    }
+
+    function writeUrl() {
+      const url = new URL(location.href);
+      url.searchParams.delete('tag');
+      selected.forEach((tag) => url.searchParams.append('tag', tag));
+      history.pushState(null, '', url);
+    }
+
+    for (const chip of chips) {
+      chip.setAttribute('role', 'button');
+      chip.addEventListener('click', (event) => {
+        // let ctrl/cmd/shift-click open the tag page in a new tab
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (chip.getAttribute('aria-disabled') === 'true') return;
+        const tag = chip.dataset.tag!;
+        if (selected.has(tag)) selected.delete(tag);
+        else selected.add(tag);
+        writeUrl();
+        render();
+      });
+    }
+
+    clearButton.addEventListener('click', () => {
+      selected.clear();
+      writeUrl();
+      render();
+    });
+
+    window.addEventListener('popstate', () => {
+      readUrl();
+      render();
+    });
+
+    // Wide screens: the panel is a sidebar and always open. Narrow screens: collapsed to a
+    // "Tags" bar above the list, unless a filter is active.
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const syncOpen = () => {
+      panel.open = wide.matches || selected.size > 0;
+    };
+    wide.addEventListener('change', syncOpen);
+
+    readUrl();
+    render();
+    syncOpen();
+  }
+</script>

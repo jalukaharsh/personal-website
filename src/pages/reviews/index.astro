@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import CategoryNav from '../../components/CategoryNav.astro';
 import QuoteBanner from '../../components/QuoteBanner.astro';
 import ContentListItem from '../../components/ContentListItem.astro';
 import { t, getLocaleFromUrl, getDateLocale } from '../../i18n/utils';
@@ -21,6 +22,10 @@ const sortedReviews = allReviews.sort((a, b) => {
   description={t(locale, 'reviews.description')}
 >
   <Header slot="header" />
+
+  <div class="main-container" style="margin-top: var(--spacing-8);">
+    <CategoryNav activeCategory="book-review" />
+  </div>
   
   <section class="section">
     <QuoteBanner />

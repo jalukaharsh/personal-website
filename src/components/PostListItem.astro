@@ -34,13 +34,6 @@ const formattedDate = pubDate.toLocaleDateString(getDateLocale(locale), {
 
   {description && <p class="post-description">{description}</p>}
 
-  {tags.length > 0 && (
-    <ul class="post-tags">
-      {tags.map((tag) => (
-        <li><a class="tag-badge" href={`/tags/${tag}`}>{tag}</a></li>
-      ))}
-    </ul>
-  )}
 </li>
 
 <style>
@@ -112,30 +105,4 @@ const formattedDate = pubDate.toLocaleDateString(getDateLocale(locale), {
     line-height: var(--line-height-relaxed);
   }
 
-  .post-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-2);
-    margin-top: var(--spacing-3);
-    list-style: none;
-    padding: 0;
-  }
-
-  .tag-badge {
-    display: inline-block;
-    padding: 0.125rem 0.625rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-full);
-    color: var(--color-text-muted);
-    font-size: var(--font-size-xs);
-    text-decoration: none;
-    transition: var(--transition-colors);
-    transition-delay: var(--transition-delay-none);
-  }
-
-  .tag-badge:hover,
-  .tag-badge:focus-visible {
-    color: var(--color-interactive);
-    border-color: var(--color-interactive);
-  }
 </style>

@@ -2,7 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import FilterBar from '../../components/FilterBar.astro';
+import CategoryNav from '../../components/CategoryNav.astro';
+import TagPanel from '../../components/TagPanel.astro';
 import PostListItem from '../../components/PostListItem.astro';
 import { getPublishedPosts, getTagCounts } from '../../lib/posts';
 import { t, getLocaleFromUrl } from '../../i18n/utils';
@@ -18,12 +19,18 @@ const tags = getTagCounts(posts);
 <BaseLayout title={t(locale, 'blog.title')} description={t(locale, 'blog.description')}>
   <Header slot="header" />
 
-  <div class="main-container">
-    <section class="section">
-      <h1 class="sr-only">{t(locale, 'blog.heading')}</h1>
+  <h1 class="sr-only">{t(locale, 'blog.heading')}</h1>
 
-      <FilterBar tags={tags} />
+  <div class="blog-layout">
+    <div class="blog-nav">
+      <CategoryNav />
+    </div>
 
+    <aside class="blog-aside">
+      <TagPanel tags={tags} />
+    </aside>
+
+    <div class="blog-main">
       <p
         class="count-display"
         data-post-count
@@ -40,16 +47,53 @@ const tags = getTagCounts(posts);
       <div class="empty-state" data-filter-empty hidden>
         <p class="empty-message">{t(locale, 'blog.empty')}</p>
       </div>
-    </section>
+    </div>
   </div>
 
   <Footer slot="footer" />
 </BaseLayout>
 
 <style>
+  .blog-layout {
+    display: grid;
+    gap: var(--spacing-6);
+    max-width: 1040px;
+    margin: var(--spacing-8) auto var(--spacing-24);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'nav'
+      'aside'
+      'main';
+  }
+
+  .blog-nav {
+    grid-area: nav;
+  }
+
+  .blog-aside {
+    grid-area: aside;
+  }
+
+  .blog-main {
+    grid-area: main;
+  }
+
+  /* pull rows left by their padding so titles line up with the text above while hover backgrounds extend outward */
   .post-list {
-    margin-top: var(--spacing-4);
+    margin: var(--spacing-4) calc(var(--spacing-6) * -1) 0;
     list-style: none;
     padding: 0;
+  }
+
+  /* Wide screens: tags move to a right-hand panel beside the list. */
+  @media (min-width: 1024px) {
+    .blog-layout {
+      grid-template-columns: minmax(0, 1fr) 15rem;
+      grid-template-rows: auto 1fr;
+      column-gap: var(--spacing-12);
+      grid-template-areas:
+        'nav aside'
+        'main aside';
+    }
   }
 </style>
