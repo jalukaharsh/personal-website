@@ -4,9 +4,6 @@ export const ui = {
 
     'nav.home': 'Home',
     'nav.blog': 'Blog',
-    'nav.reviews': 'Reviews',
-    'nav.projects': 'Projects',
-    'nav.travel': 'Travel',
     'nav.toggleMenu': 'Toggle navigation menu',
 
     'footer.rights': 'All rights reserved.',
@@ -34,8 +31,6 @@ export const ui = {
     'filter.category': 'Category',
     'filter.all': 'All',
     'filter.tags': 'Tags',
-    'filter.showAllTags': 'Show all tags',
-    'filter.showFewerTags': 'Show fewer',
     'filter.clear': 'Clear tags',
 
     'tags.title': 'Posts tagged',

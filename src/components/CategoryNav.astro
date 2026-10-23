@@ -1,0 +1,51 @@
+---
+import { CATEGORIES } from '../data/categories';
+import type { CategoryId } from '../data/categories';
+import { t, getLocaleFromUrl } from '../i18n/utils';
+
+interface Props {
+  /** Highlighted category chip. Omit on /blog, where "All" is active. */
+  activeCategory?: CategoryId;
+}
+
+const { activeCategory } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
+---
+
+<nav class="category-nav" aria-label={t(locale, 'filter.category')}>
+  <span class="category-label">{t(locale, 'filter.category')}</span>
+  <ul class="chips">
+    <li>
+      <a class="chip" href="/blog" aria-current={activeCategory ? undefined : 'page'}>
+        {t(locale, 'filter.all')}
+      </a>
+    </li>
+    {Object.values(CATEGORIES).map((category) => (
+      <li>
+        <a
+          class="chip"
+          href={category.path}
+          aria-current={activeCategory === category.id ? 'page' : undefined}
+        >
+          {category.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .category-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-2) var(--spacing-4);
+  }
+
+  .category-label {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+</style>
