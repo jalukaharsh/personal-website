@@ -1,0 +1,52 @@
+---
+interface Option {
+  value: string;
+  label: string;
+  /** Compare as numbers instead of text. */
+  numeric?: boolean;
+  /** Largest / last alphabetically first. */
+  desc?: boolean;
+}
+
+interface Props {
+  /** The first option is the one the list is already rendered in. */
+  options: Option[];
+  label: string;
+}
+
+const { options, label } = Astro.props;
+---
+
+<select class="sort-dropdown" data-sort-select aria-label={label}>
+  {options.map((option, index) => (
+    <option
+      value={option.value}
+      data-numeric={option.numeric ? '' : undefined}
+      data-desc={option.desc ? '' : undefined}
+      selected={index === 0}
+    >{option.label}</option>
+  ))}
+</select>
+
+<script>
+  // Reorders the .post-item rows inside [data-post-list] by the chosen data-* attribute.
+  const select = document.querySelector<HTMLSelectElement>('[data-sort-select]');
+  const list = document.querySelector<HTMLElement>('[data-post-list]');
+
+  if (select && list) {
+    select.addEventListener('change', () => {
+      const option = select.selectedOptions[0];
+      const key = select.value;
+      const numeric = option.hasAttribute('data-numeric');
+      const desc = option.hasAttribute('data-desc');
+      const valueOf = (item: HTMLElement) => item.dataset[key] ?? '';
+
+      const items = [...list.querySelectorAll<HTMLElement>('.post-item')];
+      items.sort((a, b) => {
+        const order = numeric ? Number(valueOf(a)) - Number(valueOf(b)) : valueOf(a).localeCompare(valueOf(b));
+        return desc ? -order : order;
+      });
+      items.forEach((item) => list.appendChild(item));
+    });
+  }
+</script>

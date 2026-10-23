@@ -2,128 +2,77 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import ListingLayout from '../../components/ListingLayout.astro';
 import CategoryNav from '../../components/CategoryNav.astro';
+import TagPanel from '../../components/TagPanel.astro';
+import SortSelect from '../../components/SortSelect.astro';
+import PostListItem from '../../components/PostListItem.astro';
 import QuoteBanner from '../../components/QuoteBanner.astro';
-import ContentListItem from '../../components/ContentListItem.astro';
-import { t, getLocaleFromUrl, getDateLocale } from '../../i18n/utils';
-import { getPostsByCategory } from '../../lib/posts';
+import { getPostsByCategory, getTagCounts } from '../../lib/posts';
+import { t, getLocaleFromUrl } from '../../i18n/utils';
 
 const locale = getLocaleFromUrl(Astro.url);
 
-const allReviews = await getPostsByCategory('book-review');
-
-const sortedReviews = allReviews.sort((a, b) => {
-  return a.data.title.localeCompare(b.data.title);
-});
+const reviews = (await getPostsByCategory('book-review')).sort((a, b) => a.data.title.localeCompare(b.data.title));
+const tags = getTagCounts(reviews);
 ---
 
-<BaseLayout 
-  title={t(locale, 'reviews.title')}
-  description={t(locale, 'reviews.description')}
->
+<BaseLayout title={t(locale, 'reviews.title')} description={t(locale, 'reviews.description')}>
   <Header slot="header" />
 
-  <div class="main-container" style="margin-top: var(--spacing-8);">
-    <CategoryNav activeCategory="book-review" />
-  </div>
-  
-  <section class="section">
-    <QuoteBanner />
-  </section>
+  <ListingLayout>
+    <CategoryNav slot="nav" activeCategory="book-review" />
 
-  <div class="main-container">
-    <section class="section">
-      <p class="page-intro">
-        {t(locale, 'reviews.intro')}
-      </p>
+    <Fragment slot="hero">
+      <QuoteBanner />
 
-      <p class="page-intro">
-        {t(locale, 'reviews.intro2.prefix')} <a href="https://docs.google.com/spreadsheets/d/1KBcC6kPlFMojaJ0qsyxlT6AmEO_JHay75Rf9d5mzLcY/edit?usp=sharing" target="_blank" rel="noopener noreferrer">{t(locale, 'reviews.intro2.sheet')}</a> {t(locale, 'reviews.intro2.or')} <a href="https://www.goodreads.com/user/show/94888357-harsh" target="_blank" rel="noopener noreferrer">Goodreads</a> {t(locale, 'reviews.intro2.account')}
-      </p>
+      <div class="hero-text" style="margin-top: var(--spacing-8);">
+        <p class="page-intro">
+          {t(locale, 'reviews.intro')}
+        </p>
 
-    </section>
-
-    <section class="section">
-      <div class="mb-8">
-        <div class="flex justify-between items-center mb-8">
-          <p class="count-display">
-            {sortedReviews.length} {sortedReviews.length === 1 ? t(locale, 'reviews.countSingular') : t(locale, 'reviews.countPlural')}
-          </p>
-          
-          <div class="flex gap-2 items-center">
-            <select id="sort-select" class="sort-dropdown">
-              <option value="title" selected>{t(locale, 'sort.title')}</option>
-              <option value="author">{t(locale, 'sort.author')}</option>
-              <option value="year">{t(locale, 'sort.year')}</option>
-            </select>
-          </div>
-        </div>
+        <p class="page-intro">
+          {t(locale, 'reviews.intro2.prefix')} <a href="https://docs.google.com/spreadsheets/d/1KBcC6kPlFMojaJ0qsyxlT6AmEO_JHay75Rf9d5mzLcY/edit?usp=sharing" target="_blank" rel="noopener noreferrer">{t(locale, 'reviews.intro2.sheet')}</a> {t(locale, 'reviews.intro2.or')} <a href="https://www.goodreads.com/user/show/94888357-harsh" target="_blank" rel="noopener noreferrer">Goodreads</a> {t(locale, 'reviews.intro2.account')}
+        </p>
       </div>
+    </Fragment>
 
-      <ul id="reviews-list" class="content-list">
-        {sortedReviews.map(book => (
-          <ContentListItem
-            title={book.data.title}
-            slug={book.slug}
-            collection="reviews"
-            metadata={`${t(locale, 'content.by')} ${book.data.author} (${book.data.publicationYear}) · ${book.data.pubDate.toLocaleDateString(getDateLocale(locale), {
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric'
-            })}`}
-            sortData={{
-              title: book.data.title,
-              author: book.data.author ?? '',
-              year: book.data.publicationYear ?? 0
-            }}
-          />
-        ))}
-      </ul>
+    <TagPanel slot="aside" tags={tags} />
 
-      {sortedReviews.length === 0 && (
-        <div class="text-center py-12">
-          <p class="empty-message">{t(locale, 'reviews.empty')}</p>
-        </div>
-      )}
-    </section>
-  </div>
+    <div class="listing-toolbar">
+      <p
+        class="count-display"
+        data-post-count
+        data-singular={t(locale, 'reviews.countSingular')}
+        data-plural={t(locale, 'reviews.countPlural')}
+      >
+        {reviews.length} {reviews.length === 1 ? t(locale, 'reviews.countSingular') : t(locale, 'reviews.countPlural')}
+      </p>
+
+      <SortSelect
+        label={t(locale, 'sort.label')}
+        options={[
+          { value: 'title', label: t(locale, 'sort.title') },
+          { value: 'author', label: t(locale, 'sort.author') },
+          { value: 'year', label: t(locale, 'sort.year'), numeric: true },
+        ]}
+      />
+    </div>
+
+    <ul class="post-list" data-post-list>
+      {reviews.map((book) => (
+        <PostListItem
+          post={book}
+          showCategory={false}
+          sortData={{ title: book.data.title, author: book.data.author ?? '', year: book.data.publicationYear ?? 0 }}
+        />
+      ))}
+    </ul>
+
+    <div class="empty-state" data-filter-empty hidden>
+      <p class="empty-message">{t(locale, 'blog.empty')}</p>
+    </div>
+  </ListingLayout>
 
   <Footer slot="footer" />
 </BaseLayout>
-
-<script is:inline>
-  function sortReading(sortBy) {
-    const list = document.getElementById('reviews-list');
-    if (!list) {
-      console.error('reviews-list not found');
-      return;
-    }
-
-    const items = Array.from(list.querySelectorAll('.content-item'));
-    
-    items.sort((a, b) => {
-      const aValue = a.getAttribute('data-' + sortBy) || '';
-      const bValue = b.getAttribute('data-' + sortBy) || '';
-      
-      if (sortBy === 'year') {
-        return parseInt(aValue) - parseInt(bValue);
-      }
-      return aValue.localeCompare(bValue);
-    });
-
-    items.forEach(item => list.appendChild(item));
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initSorting);
-  } else {
-    initSorting();
-  }
-
-  function initSorting() {
-    const sortSelect = document.getElementById('sort-select');
-    if (sortSelect) {
-      sortSelect.addEventListener('change', (e) => sortReading(e.target.value));
-    }
-  }
-</script>

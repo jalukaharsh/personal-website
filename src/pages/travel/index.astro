@@ -2,133 +2,73 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
+import ListingLayout from '../../components/ListingLayout.astro';
 import CategoryNav from '../../components/CategoryNav.astro';
-import ContentListItem from '../../components/ContentListItem.astro';
+import TagPanel from '../../components/TagPanel.astro';
+import SortSelect from '../../components/SortSelect.astro';
+import PostListItem from '../../components/PostListItem.astro';
 import WorldMapWithCities from '../../components/WorldMapWithCities.astro';
-import { t, getLocaleFromUrl, getDateLocale } from '../../i18n/utils';
-import { getPostsByCategory } from '../../lib/posts';
+import { getPostsByCategory, getTagCounts } from '../../lib/posts';
+import { t, getLocaleFromUrl } from '../../i18n/utils';
 
 const locale = getLocaleFromUrl(Astro.url);
 
-const allPosts = await getPostsByCategory('travel');
-
-const sortedPosts = allPosts.sort((a, b) => {
-  return b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
-});
+const trips = (await getPostsByCategory('travel')).sort((a, b) => a.data.title.localeCompare(b.data.title));
+const tags = getTagCounts(trips);
 ---
 
-<BaseLayout 
-  title={t(locale, 'travel.title')}
->
+<BaseLayout title={t(locale, 'travel.title')}>
   <Header slot="header" />
 
-  <div class="main-container" style="margin-top: var(--spacing-8);">
-    <CategoryNav activeCategory="travel" />
-  </div>
+  <ListingLayout>
+    <CategoryNav slot="nav" activeCategory="travel" />
 
-  <div class="main-container">
-    <section class="section">
-      <p class="page-intro">
-        {t(locale, 'travel.intro1')}
-      </p>
-    </section>
-  </div>
-  
-  <div class="world-map-container-full">
-    <WorldMapWithCities />
-  </div>
-
-  <div class="main-container">
-    <section class="section">
-      <div class="mb-8">
-        <div class="flex justify-between items-center mb-8">
-          <p class="count-display">
-            {sortedPosts.length} {sortedPosts.length === 1 ? t(locale, 'travel.countSingular') : t(locale, 'travel.countPlural')}
-          </p>
-
-          <div class="flex gap-2 items-center">
-            <select id="sort-select" class="sort-dropdown">
-              <option value="title" selected>{t(locale, 'sort.name')}</option>
-              <option value="days">{t(locale, 'sort.lengthOfStay')}</option>
-              <option value="date">{t(locale, 'sort.lastUpdated')}</option>
-            </select>
-          </div>
-        </div>
+    <Fragment slot="hero">
+      <div class="hero-text">
+        <p class="page-intro">
+          {t(locale, 'travel.intro1')}
+        </p>
       </div>
 
-      <ul class="content-list">
-        {sortedPosts.map(post => (
-          <ContentListItem
-            title={post.data.title}
-            slug={post.slug}
-            collection="travel"
-            metadata={post.data.pubDate.toLocaleDateString(getDateLocale(locale), { 
-              year: 'numeric', 
-              month: 'long', 
-              day: 'numeric' 
-            })}
-            sortData={{
-              title: post.data.title,
-              days: post.data.daysSpent || 0,
-              date: post.data.pubDate.valueOf()
-            }}
-          />
-        ))}
-      </ul>
+      <WorldMapWithCities />
+    </Fragment>
 
-      {sortedPosts.length === 0 && (
-        <div class="text-center py-12">
-          <p class="empty-message">{t(locale, 'travel.empty')}</p>
-        </div>
-      )}
-    </section>
-  </div>
+    <TagPanel slot="aside" tags={tags} />
+
+    <div class="listing-toolbar">
+      <p
+        class="count-display"
+        data-post-count
+        data-singular={t(locale, 'travel.countSingular')}
+        data-plural={t(locale, 'travel.countPlural')}
+      >
+        {trips.length} {trips.length === 1 ? t(locale, 'travel.countSingular') : t(locale, 'travel.countPlural')}
+      </p>
+
+      <SortSelect
+        label={t(locale, 'sort.label')}
+        options={[
+          { value: 'title', label: t(locale, 'sort.name') },
+          { value: 'days', label: t(locale, 'sort.lengthOfStay'), numeric: true, desc: true },
+          { value: 'date', label: t(locale, 'sort.lastUpdated'), numeric: true, desc: true },
+        ]}
+      />
+    </div>
+
+    <ul class="post-list" data-post-list>
+      {trips.map((trip) => (
+        <PostListItem
+          post={trip}
+          showCategory={false}
+          sortData={{ title: trip.data.title, days: trip.data.daysSpent ?? 0, date: trip.data.pubDate.valueOf() }}
+        />
+      ))}
+    </ul>
+
+    <div class="empty-state" data-filter-empty hidden>
+      <p class="empty-message">{t(locale, 'blog.empty')}</p>
+    </div>
+  </ListingLayout>
 
   <Footer slot="footer" />
 </BaseLayout>
-
-<script is:inline>
-  function sortTravel(sortBy) {
-    const list = document.querySelector('.content-list');
-    if (!list) {
-      console.error('content-list not found');
-      return;
-    }
-
-    const items = Array.from(list.querySelectorAll('.content-item'));
-    
-    items.sort((a, b) => {
-      const aValue = a.getAttribute('data-' + sortBy) || '';
-      const bValue = b.getAttribute('data-' + sortBy) || '';
-      
-      if (sortBy === 'days' || sortBy === 'date') {
-        return parseInt(bValue) - parseInt(aValue);
-      }
-      return aValue.localeCompare(bValue);
-    });
-
-    items.forEach(item => list.appendChild(item));
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initSorting);
-  } else {
-    initSorting();
-  }
-
-  function initSorting() {
-    const sortSelect = document.getElementById('sort-select');
-    if (sortSelect) {
-      sortSelect.addEventListener('change', (e) => sortTravel(e.target.value));
-    }
-  }
-</script>
-
-<style>
-  .world-map-container-full {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-  }
-</style>
