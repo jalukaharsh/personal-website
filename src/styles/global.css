@@ -583,6 +583,24 @@ select:focus-visible {
   font-weight: var(--font-weight-semibold);
 }
 
+/* Lists of posts (/blog, category pages, tag pages) */
+.post-list {
+  margin: var(--spacing-4) calc(var(--spacing-6) * -1) 0; /* rows carry their own side padding; pull left so titles align with the text above */
+  padding: 0;
+  list-style: none;
+}
+
+.listing-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-4);
+}
+
+.hero-text {
+  max-width: 48rem;
+}
+
 @media print {
   body {
     background-color: white;

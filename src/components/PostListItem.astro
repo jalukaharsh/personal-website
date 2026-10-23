@@ -6,12 +6,17 @@ import { t, getLocaleFromUrl, getDateLocale } from '../i18n/utils';
 
 interface Props {
   post: Post;
+  /** Hide the category label (redundant on that category's own page). */
+  showCategory?: boolean;
+  /** Extra data-* attributes for client-side sorting, e.g. { title, year }. */
+  sortData?: Record<string, string | number>;
 }
 
-const { post } = Astro.props;
+const { post, showCategory = true, sortData = {} } = Astro.props;
+const sortAttrs = Object.fromEntries(Object.entries(sortData).map(([key, value]) => [`data-${key}`, String(value)]));
 const locale = getLocaleFromUrl(Astro.url);
 
-const { title, pubDate, tags, category, description, pinned, author } = post.data;
+const { title, pubDate, tags, category, description, pinned, author, publicationYear } = post.data;
 const categoryConfig = category ? CATEGORIES[category] : undefined;
 const formattedDate = pubDate.toLocaleDateString(getDateLocale(locale), {
   year: 'numeric',
@@ -20,15 +25,15 @@ const formattedDate = pubDate.toLocaleDateString(getDateLocale(locale), {
 });
 ---
 
-<li class="post-item" data-tags={tags.join(',')}>
+<li class="post-item" data-tags={tags.join(',')} {...sortAttrs}>
   <h2 class="post-title">
     <a href={postHref(post)}>{title}</a>
   </h2>
 
   <p class="post-meta">
     {pinned && <span class="post-pinned">{t(locale, 'blog.pinned')}</span>}
-    {categoryConfig && <a class="post-category" href={categoryConfig.path}>{categoryConfig.label}</a>}
-    {author && <span>{t(locale, 'content.by')} {author}</span>}
+    {categoryConfig && showCategory && <a class="post-category" href={categoryConfig.path}>{categoryConfig.label}</a>}
+    {author && <span>{t(locale, 'content.by')} {author}{publicationYear ? ` (${publicationYear})` : ''}</span>}
     <time datetime={pubDate.toISOString()}>{formattedDate}</time>
   </p>
 

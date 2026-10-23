@@ -60,6 +60,7 @@ export const ui = {
     'travel.countPlural': 'posts',
     'travel.empty': 'No travel posts yet. Check back soon!',
 
+    'sort.label': 'Sort by',
     'sort.title': 'Title',
     'sort.author': 'Author',
     'sort.year': 'Year',
