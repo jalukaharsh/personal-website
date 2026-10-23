@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import PostListItem from '../../components/PostListItem.astro';
+import { getPublishedPosts, getTagCounts } from '../../lib/posts';
+import type { Post } from '../../lib/posts';
+import { t, getLocaleFromUrl } from '../../i18n/utils';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return getTagCounts(posts).map(({ tag }) => ({
+    params: { tag },
+    props: { tag, posts: posts.filter((post) => post.data.tags.includes(tag)) },
+  }));
+}
+
+interface Props {
+  tag: string;
+  posts: Post[];
+}
+
+const { tag, posts } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
+const heading = `${t(locale, 'tags.title')} "${tag}"`;
+---
+
+<BaseLayout title={`${heading} - Harsh Jaluka`}>
+  <Header slot="header" />
+
+  <div class="main-container">
+    <section class="section">
+      <a href="/blog" class="link-back">← {t(locale, 'tags.backToBlog')}</a>
+
+      <h1 class="tag-heading">{heading}</h1>
+      <p class="count-display">
+        {posts.length} {posts.length === 1 ? t(locale, 'blog.countSingular') : t(locale, 'blog.countPlural')}
+      </p>
+
+      <ul class="post-list">
+        {posts.map((post) => <PostListItem post={post} />)}
+      </ul>
+    </section>
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  .tag-heading {
+    font-size: var(--font-size-4xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-on-dark);
+    margin: var(--spacing-6) 0 var(--spacing-4);
+  }
+
+  .post-list {
+    margin-top: var(--spacing-4);
+    list-style: none;
+    padding: 0;
+  }
+</style>

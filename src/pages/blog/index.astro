@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import FilterBar from '../../components/FilterBar.astro';
+import PostListItem from '../../components/PostListItem.astro';
+import { getPublishedPosts, getTagCounts } from '../../lib/posts';
+import { t, getLocaleFromUrl } from '../../i18n/utils';
+
+const locale = getLocaleFromUrl(Astro.url);
+
+const posts = await getPublishedPosts(); // newest first
+// pinned posts first, everything else stays chronological
+const ordered = [...posts.filter((post) => post.data.pinned), ...posts.filter((post) => !post.data.pinned)];
+const tags = getTagCounts(posts);
+---
+
+<BaseLayout title={t(locale, 'blog.title')} description={t(locale, 'blog.description')}>
+  <Header slot="header" />
+
+  <div class="main-container">
+    <section class="section">
+      <h1 class="sr-only">{t(locale, 'blog.heading')}</h1>
+
+      <FilterBar tags={tags} />
+
+      <p
+        class="count-display"
+        data-post-count
+        data-singular={t(locale, 'blog.countSingular')}
+        data-plural={t(locale, 'blog.countPlural')}
+      >
+        {ordered.length} {ordered.length === 1 ? t(locale, 'blog.countSingular') : t(locale, 'blog.countPlural')}
+      </p>
+
+      <ul class="post-list">
+        {ordered.map((post) => <PostListItem post={post} />)}
+      </ul>
+
+      <div class="empty-state" data-filter-empty hidden>
+        <p class="empty-message">{t(locale, 'blog.empty')}</p>
+      </div>
+    </section>
+  </div>
+
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  .post-list {
+    margin-top: var(--spacing-4);
+    list-style: none;
+    padding: 0;
+  }
+</style>

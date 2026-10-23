@@ -23,6 +23,14 @@ const currentPath = Astro.url.pathname;
         </li>
         <li>
           <a 
+            href="/blog" 
+            class={`nav-link ${currentPath.startsWith('/blog') || currentPath.startsWith('/tags') ? 'nav-link-active' : ''}`}
+          >
+            {t(locale, 'nav.blog')}
+          </a>
+        </li>
+        <li>
+          <a 
             href="/reviews" 
             class={`nav-link ${currentPath.startsWith('/reviews') ? 'nav-link-active' : ''}`}
           >
@@ -67,6 +75,14 @@ const currentPath = Astro.url.pathname;
             class={`mobile-nav-link ${currentPath === '/' ? 'nav-link-active' : ''}`}
           >
             {t(locale, 'nav.home')}
+          </a>
+        </li>
+        <li>
+          <a 
+            href="/blog" 
+            class={`mobile-nav-link ${currentPath.startsWith('/blog') || currentPath.startsWith('/tags') ? 'nav-link-active' : ''}`}
+          >
+            {t(locale, 'nav.blog')}
           </a>
         </li>
         <li>

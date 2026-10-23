@@ -1,0 +1,141 @@
+---
+import { CATEGORIES } from '../data/categories';
+import { postHref } from '../lib/posts';
+import type { Post } from '../lib/posts';
+import { t, getLocaleFromUrl, getDateLocale } from '../i18n/utils';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const locale = getLocaleFromUrl(Astro.url);
+
+const { title, pubDate, tags, category, description, pinned, author } = post.data;
+const categoryConfig = category ? CATEGORIES[category] : undefined;
+const formattedDate = pubDate.toLocaleDateString(getDateLocale(locale), {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+});
+---
+
+<li class="post-item" data-tags={tags.join(',')}>
+  <h2 class="post-title">
+    <a href={postHref(post)}>{title}</a>
+  </h2>
+
+  <p class="post-meta">
+    {pinned && <span class="post-pinned">{t(locale, 'blog.pinned')}</span>}
+    {categoryConfig && <a class="post-category" href={categoryConfig.path}>{categoryConfig.label}</a>}
+    {author && <span>{t(locale, 'content.by')} {author}</span>}
+    <time datetime={pubDate.toISOString()}>{formattedDate}</time>
+  </p>
+
+  {description && <p class="post-description">{description}</p>}
+
+  {tags.length > 0 && (
+    <ul class="post-tags">
+      {tags.map((tag) => (
+        <li><a class="tag-badge" href={`/tags/${tag}`}>{tag}</a></li>
+      ))}
+    </ul>
+  )}
+</li>
+
+<style>
+  .post-item {
+    padding: var(--spacing-4) var(--spacing-6);
+    border-radius: var(--radius-md);
+    transition: var(--transition-colors);
+    transition-delay: var(--transition-delay-none);
+  }
+
+  .post-item[hidden] {
+    display: none;
+  }
+
+  .post-item:hover {
+    background-color: var(--color-bg-secondary);
+  }
+
+  .post-title {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-snug);
+  }
+
+  .post-title a {
+    color: var(--color-text-on-dark);
+    text-decoration: none;
+    transition: var(--transition-colors);
+    transition-delay: var(--transition-delay-none);
+  }
+
+  .post-title a:hover,
+  .post-title a:focus-visible {
+    color: var(--color-interactive);
+  }
+
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-1) var(--spacing-3);
+    margin-top: var(--spacing-1);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  .post-pinned {
+    color: var(--color-text-on-dark);
+    font-weight: var(--font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: var(--font-size-xs);
+  }
+
+  .post-category {
+    color: var(--color-interactive);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+  }
+
+  .post-category:hover {
+    text-decoration: underline;
+  }
+
+  .post-description {
+    margin-top: var(--spacing-2);
+    color: var(--color-text-on-dark);
+    font-size: var(--font-size-base);
+    line-height: var(--line-height-relaxed);
+  }
+
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+    margin-top: var(--spacing-3);
+    list-style: none;
+    padding: 0;
+  }
+
+  .tag-badge {
+    display: inline-block;
+    padding: 0.125rem 0.625rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    text-decoration: none;
+    transition: var(--transition-colors);
+    transition-delay: var(--transition-delay-none);
+  }
+
+  .tag-badge:hover,
+  .tag-badge:focus-visible {
+    color: var(--color-interactive);
+    border-color: var(--color-interactive);
+  }
+</style>
