@@ -25,7 +25,7 @@ export const CATEGORIES: Record<CategoryId, CategoryConfig> = {
   'book-review': {
     id: 'book-review',
     label: 'Book reviews',
-    path: '/book-reviews',
+    path: '/reviews', // TODO(2c): becomes /book-reviews when the category pages are generated from this registry
     requiredFields: ['author', 'publicationYear'],
   },
   travel: {

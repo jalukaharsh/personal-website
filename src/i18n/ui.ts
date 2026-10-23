@@ -3,6 +3,7 @@ export const ui = {
     'site.name': 'Harsh Jaluka',
 
     'nav.home': 'Home',
+    'nav.blog': 'Blog',
     'nav.reviews': 'Reviews',
     'nav.projects': 'Projects',
     'nav.travel': 'Travel',
@@ -20,6 +21,25 @@ export const ui = {
     'home.intro4.unfortunately': '(unfortunately)',
     'home.recentUpdates': 'Recent Updates',
     'home.noPosts': 'No posts yet. Check back soon!',
+
+    'blog.title': 'Blog - Harsh Jaluka',
+    'blog.description': 'Everything I write about: book reviews, travel, projects and more, newest first.',
+    'blog.heading': 'Blog',
+    'blog.countSingular': 'post',
+    'blog.countPlural': 'posts',
+    'blog.empty': 'No posts match all of those tags.',
+    'blog.pinned': 'Pinned',
+
+    'filter.label': 'Filters',
+    'filter.category': 'Category',
+    'filter.all': 'All',
+    'filter.tags': 'Tags',
+    'filter.showAllTags': 'Show all tags',
+    'filter.showFewerTags': 'Show fewer',
+    'filter.clear': 'Clear tags',
+
+    'tags.title': 'Posts tagged',
+    'tags.backToBlog': 'Back to Blog',
 
     'reviews.title': 'Reviews - Harsh Jaluka',
     'reviews.description': 'Explore my book reviews and reading recommendations.',
@@ -61,9 +81,6 @@ export const ui = {
 
     'card.in': 'in',
 
-    'tag.pages': 'Pages',
-    'tag.taggedWith': 'tagged with',
-    'tag.noResults': 'found with this tag.',
 
     'quote.refresh': 'Get a new quote',
   },
