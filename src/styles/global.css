@@ -597,10 +597,6 @@ select:focus-visible {
   gap: var(--spacing-4);
 }
 
-.hero-text {
-  max-width: 48rem;
-}
-
 @media print {
   body {
     background-color: white;
