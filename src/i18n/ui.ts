@@ -55,7 +55,7 @@ export const ui = {
     'projects.empty': 'No projects yet. Check back soon!',
 
     'travel.title': 'Travel - Harsh Jaluka',
-    'travel.intro1': "I've been lucky to have had lots of opportunity to travel in my life, and I try to note down my experiences in case they're useful/interesting to others!",
+    'travel.intro1': 'Click on the blue dots (where available) for my thoughts on the city!',
     'travel.countSingular': 'post',
     'travel.countPlural': 'posts',
     'travel.empty': 'No travel posts yet. Check back soon!',
