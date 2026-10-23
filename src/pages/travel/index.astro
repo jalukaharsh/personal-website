@@ -24,11 +24,9 @@ const tags = getTagCounts(trips);
     <CategoryNav slot="nav" activeCategory="travel" />
 
     <Fragment slot="hero">
-      <div class="hero-text">
-        <p class="page-intro">
-          {t(locale, 'travel.intro1')}
-        </p>
-      </div>
+      <p class="page-intro">
+        {t(locale, 'travel.intro1')}
+      </p>
 
       <WorldMapWithCities />
     </Fragment>
