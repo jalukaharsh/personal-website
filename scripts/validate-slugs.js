@@ -3,15 +3,15 @@
 /**
  * Slug Validation Script
  * A post's URL is its filename, and the filename must be the kebab-cased title:
- *   "Building This Website" -> src/content/posts/building-this-website.md -> /blog/building-this-website
+ *   "Building This Website" -> <content>/posts/building-this-website.md -> /blog/building-this-website
  * Fails the build when they disagree, so URLs never drift from titles unnoticed.
  */
 
 import { readFileSync, readdirSync } from 'fs';
-import { join, dirname, resolve } from 'path';
-import { fileURLToPath } from 'url';
+import { join } from 'path';
+import { CONTENT_DIR } from './content-dir.js';
 
-const POSTS_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '../src/content/posts');
+const POSTS_DIR = join(CONTENT_DIR, 'posts');
 
 function kebab(title) {
   return title

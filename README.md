@@ -13,8 +13,9 @@ A modern, fast, and extensible personal blog built with Astro and Tailwind CSS. 
 
 ## Prerequisites
 
-- Node.js 18.x or higher
-- npm 9.x or higher
+- Node.js 24 (see `.nvmrc`)
+- npm
+- A checkout of the private `personal-website-content` repo (posts, quotes, map cities)
 
 ## Getting Started
 
@@ -26,12 +27,17 @@ git clone <repository-url>
 cd personal-blog-website
 ```
 
-2. Install dependencies:
+2. Clone the content next to it (or set `CONTENT_DIR` to wherever it lives):
+```sh
+git clone git@github.com:jalukaharsh/personal-website-content.git ../personal-website-content
+```
+
+3. Install dependencies:
 ```sh
 npm install
 ```
 
-3. Start the development server:
+4. Start the development server:
 ```sh
 npm run dev
 ```
@@ -51,6 +57,16 @@ All commands are run from the root of the project:
 | `npm run preview`              | Preview your build locally before deploying                 |
 | `npm run validate:links`       | Run link validation on built site                           |
 | `npm run astro ...`            | Run CLI commands like `astro add`, `astro check`            |
+
+## Content and Deployment
+
+This repo holds only the site's code. Content lives in the private `personal-website-content`
+repo and is read from `CONTENT_DIR` (default `../personal-website-content`) at build time.
+
+`.github/workflows/deploy.yml` checks out both repos, builds and deploys to Cloudflare. It runs on
+pushes to this repo and on `content-updated` dispatches sent by the content repo when it changes.
+Secrets it needs: `CONTENT_DEPLOY_KEY` (read-only deploy key on the content repo),
+`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
 
 ## Learn More
 

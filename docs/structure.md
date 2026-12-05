@@ -3,8 +3,8 @@
 ```text
 src/
 ├── components/        # Reusable Astro components
-├── content/           # Content collections (Markdown + data files)
-├── data/              # Structured data files (TypeScript)
+├── content.config.ts  # Collection schemas; loads content from CONTENT_DIR
+├── data/              # Site configuration data (categories)
 ├── layouts/           # Page layout templates
 ├── pages/             # File-based routing
 │   ├── [collection]/  # Dynamic collection routes
@@ -17,7 +17,20 @@ src/
 └── styles/            # Global CSS and design tokens
 
 public/                # Static assets (images, SVGs, favicon)
-scripts/               # Build and validation scripts
+scripts/               # Build and validation scripts (content-dir.js resolves CONTENT_DIR)
+.github/workflows/     # deploy.yml: build with the content repo and deploy to Cloudflare
+```
+
+## Content
+
+Posts, quotes and the travel-map cities live in the private `personal-website-content` repo,
+not here. The site reads them from `CONTENT_DIR`, which defaults to `../personal-website-content`:
+
+```text
+<CONTENT_DIR>/
+├── posts/*.md         # posts collection; filename = URL slug
+├── quotes/*.json      # quotes collection
+└── cities.json        # cities collection (travel map)
 ```
 
 ## Configuration Files
@@ -25,7 +38,7 @@ scripts/               # Build and validation scripts
 - `astro.config.mjs`: Astro and Vite configuration
 - `tailwind.config.ts`: Tailwind theme extensions
 - `tsconfig.json`: TypeScript compiler options
-- `wrangler.jsonc`: Cloudflare deployment config (optional)
+- `wrangler.jsonc`: Cloudflare deployment config
 
 ## Routing Patterns
 
