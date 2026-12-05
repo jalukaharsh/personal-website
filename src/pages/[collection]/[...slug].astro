@@ -1,4 +1,5 @@
 ---
+import { render } from 'astro:content';
 import ContentPost from '../../layouts/ContentPost.astro';
 import { getPublishedPosts, legacySectionOf } from '../../lib/posts';
 import type { Post } from '../../lib/posts';
@@ -7,7 +8,7 @@ import type { Post } from '../../lib/posts';
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
   return posts.map((entry) => ({
-    params: { collection: legacySectionOf(entry), slug: entry.slug },
+    params: { collection: legacySectionOf(entry), slug: entry.id },
     props: { entry },
   }));
 }
@@ -17,7 +18,7 @@ interface Props {
 }
 
 const { entry } = Astro.props;
-const { Content } = await entry.render();
+const { Content } = await render(entry);
 const { title, pubDate, tags, author, publicationYear } = entry.data;
 ---
 

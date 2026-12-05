@@ -50,7 +50,7 @@ const sortedPosts = allPosts.sort((a, b) => {
         {sortedPosts.map(post => (
           <ContentListItem
             title={post.data.title}
-            slug={post.slug}
+            slug={post.id}
             collection="projects"
             metadata={post.data.pubDate.toLocaleDateString(getDateLocale(locale), { 
               year: 'numeric', 

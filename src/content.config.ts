@@ -1,5 +1,7 @@
-import { z, defineCollection } from 'astro:content';
-import { CATEGORIES, CATEGORY_IDS } from '../data/categories';
+import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+import { CATEGORIES, CATEGORY_IDS } from './data/categories';
 
 // Every post lives in src/content/posts/<kebab-case-title>.md and the filename is the URL slug.
 // `category` is optional: only types of post with their own fields/page get one (see src/data/categories.ts).
@@ -25,7 +27,7 @@ const postsSchema = z
     for (const field of CATEGORIES[post.category].requiredFields) {
       if (post[field] === undefined) {
         ctx.addIssue({
-          code: z.ZodIssueCode.custom,
+          code: 'custom',
           path: [field],
           message: `"${field}" is required for category "${post.category}"`,
         });
@@ -33,13 +35,20 @@ const postsSchema = z
     }
   });
 
+// The entry id is the filename without .md, i.e. the URL slug (the default id generator would
+// re-slugify the name and hide a filename that doesn't match its title; validate-slugs enforces that).
 const postsCollection = defineCollection({
-  type: 'content',
+  loader: glob({
+    pattern: '*.md',
+    base: './src/content/posts',
+    generateId: ({ entry }) => entry.replace(/\.md$/, ''),
+  }),
   schema: postsSchema,
 });
 
+// One entry per file: src/content/quotes/all-quotes.json -> id "all-quotes"
 const quotesCollection = defineCollection({
-  type: 'data',
+  loader: glob({ pattern: '*.json', base: './src/content/quotes' }),
   schema: z.object({
     quotes: z.array(
       z.object({
