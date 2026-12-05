@@ -6,7 +6,7 @@ import { getAllCities } from '../data/cities';
 const visitedCities = getAllCities();
 
 const publishedTravel = await getPostsByCategory('travel');
-const publishedSlugs = new Set(publishedTravel.map(post => post.slug));
+const publishedSlugs = new Set(publishedTravel.map(post => post.id));
 ---
 
 <div class="world-map-container">

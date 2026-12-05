@@ -42,7 +42,7 @@ export function legacySectionOf(post: Post): LegacySection {
   if (post.data.category === 'book-review') return 'reviews';
   if (post.data.category === 'travel') return 'travel';
   if (post.data.tags.includes('project')) return 'projects';
-  throw new Error(`Post "${post.slug}" has no category and no "project" tag, so it has no legacy section URL`);
+  throw new Error(`Post "${post.id}" has no category and no "project" tag, so it has no legacy section URL`);
 }
 
 export async function getPostsByLegacySection(section: LegacySection): Promise<Post[]> {
@@ -51,5 +51,5 @@ export async function getPostsByLegacySection(section: LegacySection): Promise<P
 
 /** Single place that decides a post's URL. */
 export function postHref(post: Post): string {
-  return `/${legacySectionOf(post)}/${post.slug}`;
+  return `/${legacySectionOf(post)}/${post.id}`;
 }

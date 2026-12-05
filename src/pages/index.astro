@@ -53,7 +53,7 @@ const recentPosts = (await getPublishedPosts()).slice(0, 5);
             return (
               <ContentListItem
                 title={post.data.title}
-                slug={post.slug}
+                slug={post.id}
                 collection={collection}
                 metadata={`${t(locale, 'card.in')} ${collection} · ${formattedDate}`}
               />
