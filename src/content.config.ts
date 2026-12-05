@@ -1,9 +1,19 @@
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { existsSync } from 'fs';
+import { join } from 'path';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { CATEGORIES, CATEGORY_IDS } from './data/categories';
+import { CONTENT_DIR } from '../scripts/content-dir.js';
 
-// Every post lives in src/content/posts/<kebab-case-title>.md and the filename is the URL slug.
+// Content lives in the private personal-website-content repo (see scripts/content-dir.js).
+if (!existsSync(join(CONTENT_DIR, 'posts'))) {
+  throw new Error(
+    `No content found at ${CONTENT_DIR}. Clone personal-website-content there, or set CONTENT_DIR`
+  );
+}
+
+// Every post lives in <content>/posts/<kebab-case-title>.md and the filename is the URL slug.
 // `category` is optional: only types of post with their own fields/page get one (see src/data/categories.ts).
 // Everything else is expressed through free-form `tags`, which are independent of category.
 // Optional fields are only rendered when present.
@@ -40,15 +50,15 @@ const postsSchema = z
 const postsCollection = defineCollection({
   loader: glob({
     pattern: '*.md',
-    base: './src/content/posts',
+    base: join(CONTENT_DIR, 'posts'),
     generateId: ({ entry }) => entry.replace(/\.md$/, ''),
   }),
   schema: postsSchema,
 });
 
-// One entry per file: src/content/quotes/all-quotes.json -> id "all-quotes"
+// One entry per file: <content>/quotes/all-quotes.json -> id "all-quotes"
 const quotesCollection = defineCollection({
-  loader: glob({ pattern: '*.json', base: './src/content/quotes' }),
+  loader: glob({ pattern: '*.json', base: join(CONTENT_DIR, 'quotes') }),
   schema: z.object({
     quotes: z.array(
       z.object({
@@ -60,7 +70,21 @@ const quotesCollection = defineCollection({
   }),
 });
 
+// <content>/cities.json: an array of cities shown on the travel map; the name is the id.
+const citiesCollection = defineCollection({
+  loader: file(join(CONTENT_DIR, 'cities.json'), {
+    parser: (text) => JSON.parse(text).map((city: { name: string }) => ({ id: city.name, ...city })),
+  }),
+  schema: z.object({
+    name: z.string(),
+    country: z.string(),
+    x: z.number(),
+    y: z.number(),
+  }),
+});
+
 export const collections = {
   posts: postsCollection,
   quotes: quotesCollection,
+  cities: citiesCollection,
 };

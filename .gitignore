@@ -30,3 +30,6 @@ venv/
 build.log
 
 .obsidian/
+
+# private content checkout (CI checks it out here; locally it lives in ../personal-website-content)
+content/

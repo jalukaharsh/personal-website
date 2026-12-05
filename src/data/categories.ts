@@ -3,7 +3,7 @@
 // and no category is the normal case (e.g. a laptop review).
 //
 // To promote a new type of post to a category: add an entry here, add the id to CATEGORY_IDS,
-// and add the new frontmatter field to the posts schema in src/content/config.ts.
+// and add the new frontmatter field to the posts schema in src/content.config.ts.
 
 export const CATEGORY_IDS = ['book-review', 'travel'] as const;
 export type CategoryId = (typeof CATEGORY_IDS)[number];

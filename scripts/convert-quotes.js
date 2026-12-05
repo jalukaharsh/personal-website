@@ -1,13 +1,11 @@
 import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+import { CONTENT_DIR } from './content-dir.js';
 
 // Read the quotes.md file
-const quotesPath = path.join(__dirname, '../src/content/quotes/quotes.md');
-const outputPath = path.join(__dirname, '../src/content/quotes/all-quotes.json');
+const quotesPath = path.join(CONTENT_DIR, 'quotes/quotes.md');
+const outputPath = path.join(CONTENT_DIR, 'quotes/all-quotes.json');
 
 const content = fs.readFileSync(quotesPath, 'utf-8');
 
