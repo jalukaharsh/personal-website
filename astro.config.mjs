@@ -7,8 +7,10 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
-    css: {
-      devSourcemap: true
+    dev: {
+      sourcemap: {
+        css: true
+      }
     },
     server: {
       watch: {
