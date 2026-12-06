@@ -29,7 +29,7 @@ export const ui = {
 
     'filter.label': 'Filters',
     'filter.category': 'Category',
-    'filter.all': 'All',
+    'filter.all': 'all',
     'filter.tags': 'Tags',
     'filter.clear': 'Clear tags',
 
