@@ -24,13 +24,13 @@ export interface CategoryConfig {
 export const CATEGORIES: Record<CategoryId, CategoryConfig> = {
   'book-review': {
     id: 'book-review',
-    label: 'Book reviews',
+    label: 'book reviews',
     path: '/reviews', // TODO(2c): becomes /book-reviews when the category pages are generated from this registry
     requiredFields: ['author', 'publicationYear'],
   },
   travel: {
     id: 'travel',
-    label: 'Travel',
+    label: 'travel',
     path: '/travel',
     requiredFields: ['daysSpent'],
   },
