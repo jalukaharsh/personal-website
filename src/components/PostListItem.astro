@@ -32,7 +32,7 @@ const formattedDate = pubDate.toLocaleDateString(getDateLocale(locale), {
 
   <p class="post-meta">
     {pinned && <span class="post-pinned">{t(locale, 'blog.pinned')}</span>}
-    {categoryConfig && showCategory && <a class="post-category" href={categoryConfig.path}>{categoryConfig.label}</a>}
+    {categoryConfig && showCategory && <a class="post-category" href={categoryConfig.path}>{t(locale, `category.${categoryConfig.id}`)}</a>}
     {author && <span>{t(locale, 'content.by')} {author}{publicationYear ? ` (${publicationYear})` : ''}</span>}
     <time datetime={pubDate.toISOString()}>{formattedDate}</time>
   </p>
