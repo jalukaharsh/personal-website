@@ -2,13 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import ContentListItem from '../components/ContentListItem.astro';
-import { t, getLocaleFromUrl, getDateLocale } from '../i18n/utils';
-import { getPublishedPosts, legacySectionOf } from '../lib/posts';
+import { t, getLocaleFromUrl } from '../i18n/utils';
 
 const locale = getLocaleFromUrl(Astro.url);
-
-const recentPosts = (await getPublishedPosts()).slice(0, 5);
 ---
 
 <BaseLayout 
@@ -37,35 +33,6 @@ const recentPosts = (await getPublishedPosts()).slice(0, 5);
       </p>
 
     </section>
-
-    <section class="section">
-      <h2 class="section-title">{t(locale, 'home.recentUpdates')}</h2>
-
-      {recentPosts.length > 0 ? (
-        <ul class="content-list">
-          {recentPosts.map(post => {
-            const collection = legacySectionOf(post);
-            const formattedDate = post.data.pubDate.toLocaleDateString(getDateLocale(locale), {
-              year: 'numeric',
-              month: 'long',
-              day: 'numeric'
-            });
-            return (
-              <ContentListItem
-                title={post.data.title}
-                slug={post.id}
-                collection={collection}
-                metadata={`${t(locale, 'card.in')} ${collection} · ${formattedDate}`}
-              />
-            );
-          })}
-        </ul>
-      ) : (
-        <div class="empty-state">
-          <p class="empty-message">{t(locale, 'home.noPosts')}</p>
-        </div>
-      )}
-    </section>
   </div>
 
   <Footer slot="footer" />
@@ -89,13 +56,6 @@ const recentPosts = (await getPublishedPosts()).slice(0, 5);
   .intro-paragraph a:hover {
     color: var(--color-interactive);
     text-decoration: underline;
-  }
-
-  .section-title {
-    font-size: var(--font-size-3xl);
-    font-weight: var(--font-weight-bold);
-    color: var(--color-text-on-dark);
-    margin-bottom: var(--spacing-8);
   }
 
 </style>
