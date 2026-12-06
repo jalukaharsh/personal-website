@@ -11,7 +11,7 @@ src/
 │   │   └── [...slug].astro      # Individual content pages
 │   ├── tag/[tag].astro          # Tag pages (across all collections)
 │   ├── books/index.astro        # Books listing
-│   ├── projects/index.astro     # Projects listing
+│   ├── projects/index.astro     # Projects page, rendered from <content>/pages/projects.md
 │   ├── travel/index.astro       # Travel listing
 │   └── index.astro              # Homepage
 └── styles/            # Global CSS and design tokens

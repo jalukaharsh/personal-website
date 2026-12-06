@@ -1,114 +1,56 @@
 ---
+import { getEntry, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
-import ContentListItem from '../../components/ContentListItem.astro';
-import { t, getLocaleFromUrl, getDateLocale } from '../../i18n/utils';
-import { getPostsByTag } from '../../lib/posts';
+import { t, getLocaleFromUrl } from '../../i18n/utils';
 
 const locale = getLocaleFromUrl(Astro.url);
 
-const allPosts = await getPostsByTag('project');
-
-const sortedPosts = allPosts.sort((a, b) => {
-  return b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
-});
+// The page body is <content>/pages/projects.md: one section per project, linking to the work.
+const page = await getEntry('pages', 'projects');
+if (!page) {
+  throw new Error('pages/projects.md not found in the content repo');
+}
+const { Content } = await render(page);
 ---
 
-<BaseLayout 
-  title={t(locale, 'projects.title')}
-  description={t(locale, 'projects.description')}
->
+<BaseLayout title={t(locale, 'projects.title')} description={t(locale, 'projects.description')} contentBackground>
   <Header slot="header" />
-  
-  <div class="main-container space-y-8">
-    <section class="section">
-      <div class="page-intro">
-        <p>
-          {t(locale, 'projects.intro')}
-        </p>
-      </div>
-    </section>
-    
-    <section class="section">
-      <div class="mb-8">
-        <div class="flex justify-between items-center mb-8">
-          <p class="count-display">
-            {sortedPosts.length} {sortedPosts.length === 1 ? t(locale, 'projects.countSingular') : t(locale, 'projects.countPlural')}
-          </p>
-          
-          <div class="flex gap-2 items-center">
-            <select id="sort-select" class="sort-dropdown">
-              <option value="date" selected>{t(locale, 'sort.lastUpdated')}</option>
-              <option value="title">{t(locale, 'sort.name')}</option>
-            </select>
-          </div>
-        </div>
-      </div>
 
-      <ul class="content-list">
-        {sortedPosts.map(post => (
-          <ContentListItem
-            title={post.data.title}
-            slug={post.id}
-            collection="projects"
-            metadata={post.data.pubDate.toLocaleDateString(getDateLocale(locale), { 
-              year: 'numeric', 
-              month: 'long', 
-              day: 'numeric' 
-            })}
-            sortData={{
-              title: post.data.title,
-              date: post.data.pubDate.valueOf()
-            }}
-          />
-        ))}
-      </ul>
+  <article class="article-post">
+    <header class="projects-header">
+      <h1 class="text-4xl font-bold">{t(locale, 'projects.heading')}</h1>
+      <p class="page-intro">{t(locale, 'projects.intro')}</p>
+    </header>
 
-      {sortedPosts.length === 0 && (
-        <div class="text-center py-12">
-          <p class="empty-message">{t(locale, 'projects.empty')}</p>
-        </div>
-      )}
-    </section>
-  </div>
+    <div class="prose prose-base md:prose-lg max-w-none">
+      <Content />
+    </div>
+  </article>
 
   <Footer slot="footer" />
 </BaseLayout>
 
-<script is:inline>
-  function sortProjects(sortBy) {
-    const list = document.querySelector('.content-list');
-    if (!list) {
-      console.error('content-list not found');
-      return;
-    }
-
-    const items = Array.from(list.querySelectorAll('.content-item'));
-    
-    items.sort((a, b) => {
-      const aValue = a.getAttribute('data-' + sortBy) || '';
-      const bValue = b.getAttribute('data-' + sortBy) || '';
-      
-      if (sortBy === 'date') {
-        return parseInt(bValue) - parseInt(aValue);
-      }
-      return aValue.localeCompare(bValue);
-    });
-
-    items.forEach(item => list.appendChild(item));
+<style>
+  /* Same inset as the post header in ContentPost, so the heading lines up with the body text. */
+  .projects-header {
+    color: var(--color-text-on-dark);
+    padding: 0 var(--spacing-6);
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initSorting);
-  } else {
-    initSorting();
-  }
-
-  function initSorting() {
-    const sortSelect = document.getElementById('sort-select');
-    if (sortSelect) {
-      sortSelect.addEventListener('change', (e) => sortProjects(e.target.value));
+  @media (max-width: 768px) {
+    .projects-header {
+      padding: 0 var(--spacing-4);
     }
   }
-</script>
+
+  /* .prose's own padding already separates the intro from the first project. */
+  .prose :global(> :first-child) {
+    margin-top: 0;
+  }
+
+  .projects-header h1 {
+    margin-bottom: var(--spacing-4);
+  }
+</style>
