@@ -27,7 +27,7 @@ const locale = getLocaleFromUrl(Astro.url);
           href={category.path}
           aria-current={activeCategory === category.id ? 'page' : undefined}
         >
-          {category.label}
+          {t(locale, `category.${category.id}`)}
         </a>
       </li>
     ))}

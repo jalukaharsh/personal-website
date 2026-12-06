@@ -30,6 +30,9 @@ export const ui = {
     'filter.label': 'Filters',
     'filter.category': 'Category',
     'filter.all': 'all',
+
+    'category.book-review': 'book reviews',
+    'category.travel': 'travel',
     'filter.tags': 'Tags',
     'filter.clear': 'Clear tags',
 

@@ -25,7 +25,7 @@ const locale = getLocaleFromUrl(Astro.url);
 const heading = `${t(locale, 'tags.title')} "${tag}"`;
 ---
 
-<BaseLayout title={`${heading} - Harsh Jaluka`}>
+<BaseLayout title={`${heading} - ${t(locale, 'site.name')}`}>
   <Header slot="header" />
 
   <div class="main-container">
