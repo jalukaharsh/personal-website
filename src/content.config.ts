@@ -83,8 +83,16 @@ const citiesCollection = defineCollection({
   }),
 });
 
+// Standalone pages written in markdown, e.g. <content>/pages/projects.md -> id "projects".
+// They have no frontmatter: page titles and descriptions come from src/i18n/ui.ts.
+const pagesCollection = defineCollection({
+  loader: glob({ pattern: '*.md', base: join(CONTENT_DIR, 'pages') }),
+  schema: z.object({}),
+});
+
 export const collections = {
   posts: postsCollection,
   quotes: quotesCollection,
   cities: citiesCollection,
+  pages: pagesCollection,
 };

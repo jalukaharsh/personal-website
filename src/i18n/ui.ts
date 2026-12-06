@@ -4,6 +4,7 @@ export const ui = {
 
     'nav.home': 'Home',
     'nav.blog': 'Blog',
+    'nav.projects': 'Projects',
     'nav.toggleMenu': 'Toggle navigation menu',
 
     'footer.rights': 'All rights reserved.',
@@ -52,6 +53,7 @@ export const ui = {
 
     'projects.title': 'Projects - Harsh Jaluka',
     'projects.description': 'Check out my latest projects and work.',
+    'projects.heading': 'Projects',
     'projects.intro': "These are some projects I've spent a lot of my time on, spanning scientific research, software development, writing and more.",
     'projects.countSingular': 'post',
     'projects.countPlural': 'posts',

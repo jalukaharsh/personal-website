@@ -3,8 +3,11 @@ import { t, getLocaleFromUrl } from '../i18n/utils';
 
 const locale = getLocaleFromUrl(Astro.url);
 const currentPath = Astro.url.pathname;
-// Reviews, Travel and Projects are reached through the Blog page, so Blog stays highlighted on them.
-const isBlogSection = ['/blog', '/tags', '/reviews', '/travel', '/projects'].some((prefix) => currentPath.startsWith(prefix));
+// Reviews and Travel are reached through the Blog page, so Blog stays highlighted on them.
+// /projects itself is its own page; /projects/<slug> is a (legacy-URL) blog post until phase 3.
+const isProjectsPage = currentPath === '/projects' || currentPath === '/projects/';
+const isBlogSection =
+  !isProjectsPage && ['/blog', '/tags', '/reviews', '/travel', '/projects'].some((prefix) => currentPath.startsWith(prefix));
 ---
 
 <header class="header-elegant w-full flex justify-center">
@@ -21,6 +24,14 @@ const isBlogSection = ['/blog', '/tags', '/reviews', '/travel', '/projects'].som
             class={`nav-link ${currentPath === '/' ? 'nav-link-active' : ''}`}
           >
             {t(locale, 'nav.home')}
+          </a>
+        </li>
+        <li>
+          <a 
+            href="/projects" 
+            class={`nav-link ${isProjectsPage ? 'nav-link-active' : ''}`}
+          >
+            {t(locale, 'nav.projects')}
           </a>
         </li>
         <li>
@@ -53,6 +64,14 @@ const isBlogSection = ['/blog', '/tags', '/reviews', '/travel', '/projects'].som
             class={`mobile-nav-link ${currentPath === '/' ? 'nav-link-active' : ''}`}
           >
             {t(locale, 'nav.home')}
+          </a>
+        </li>
+        <li>
+          <a 
+            href="/projects" 
+            class={`mobile-nav-link ${isProjectsPage ? 'nav-link-active' : ''}`}
+          >
+            {t(locale, 'nav.projects')}
           </a>
         </li>
         <li>
