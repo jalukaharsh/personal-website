@@ -7,7 +7,6 @@ import CategoryNav from '../../components/CategoryNav.astro';
 import TagPanel from '../../components/TagPanel.astro';
 import SortSelect from '../../components/SortSelect.astro';
 import PostListItem from '../../components/PostListItem.astro';
-import QuoteBanner from '../../components/QuoteBanner.astro';
 import { getPostsByCategory, getTagCounts } from '../../lib/posts';
 import { t, getLocaleFromUrl } from '../../i18n/utils';
 
@@ -24,9 +23,7 @@ const tags = getTagCounts(reviews);
     <CategoryNav slot="nav" activeCategory="book-review" />
 
     <Fragment slot="hero">
-      <QuoteBanner />
-
-      <div style="margin-top: var(--spacing-8);">
+      <div>
         <p class="page-intro">
           {t(locale, 'reviews.intro')}
         </p>

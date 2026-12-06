@@ -1,15 +1,19 @@
 ---
-// Shared frame for /blog, /reviews and /travel so the category row, list and tag panel
+// Shared frame for /blog, /reviews and /travel so the quote, category row, list and tag panel
 // sit in exactly the same place on every page.
 //
-//   nav    category chips (always the first row)
-//   hero   optional full-width content above the list (quote banner, map, intro text)
+//   quote  quote banner (always the first row, on every listing page)
+//   nav    category chips
+//   hero   optional full-width content above the list (map, intro text)
 //   aside  tag panel, right-hand column on wide screens
 //   (default slot) the list itself
+import QuoteBanner from './QuoteBanner.astro';
+
 const hasHero = Astro.slots.has('hero');
 ---
 
 <div class="listing">
+  <div class="listing-quote"><QuoteBanner /></div>
   <div class="listing-nav"><slot name="nav" /></div>
   {hasHero && <div class="listing-hero"><slot name="hero" /></div>}
   <aside class="listing-aside"><slot name="aside" /></aside>
@@ -24,10 +28,20 @@ const hasHero = Astro.slots.has('hero');
     margin: var(--spacing-8) auto var(--spacing-24);
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
+      'quote'
       'nav'
       'hero'
       'aside'
       'main';
+  }
+
+  .listing-quote {
+    grid-area: quote;
+  }
+
+  /* The grid gap spaces the quote from the category row. */
+  .listing-quote :global(.quote-banner) {
+    margin-bottom: 0;
   }
 
   .listing-nav {
@@ -53,6 +67,7 @@ const hasHero = Astro.slots.has('hero');
       grid-template-columns: minmax(0, 1fr) 15rem;
       column-gap: var(--spacing-12);
       grid-template-areas:
+        'quote quote'
         'nav nav'
         'hero hero'
         'main aside';
