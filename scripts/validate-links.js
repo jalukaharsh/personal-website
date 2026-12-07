@@ -56,7 +56,9 @@ function extractInternalLinks(html, filePath) {
       href.startsWith('mailto:') ||
       href.startsWith('tel:') ||
       href.startsWith('#') ||
-      href.startsWith('javascript:')
+      href.startsWith('javascript:') ||
+      // /files/* is served from R2 by the Worker (worker/index.js), not from dist
+      href.startsWith('/files/')
     ) {
       continue;
     }
