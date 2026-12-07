@@ -1,9 +1,10 @@
 ---
-import { getEntry, render } from 'astro:content';
+import { getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import { t, getLocaleFromUrl } from '../../i18n/utils';
+import { collapseSections } from '../../lib/collapsible-sections';
 
 const locale = getLocaleFromUrl(Astro.url);
 
@@ -12,45 +13,86 @@ const page = await getEntry('pages', 'projects');
 if (!page) {
   throw new Error('pages/projects.md not found in the content repo');
 }
-const { Content } = await render(page);
+// Each ## project and ### subsection is folded into a collapsed <details> so the page stays scannable.
+const html = collapseSections(page.rendered?.html ?? '');
 ---
 
 <BaseLayout title={t(locale, 'projects.title')} description={t(locale, 'projects.description')}>
   <Header slot="header" />
 
-  <article class="article-post">
-    <header class="projects-header">
-      <h1 class="text-4xl font-bold">{t(locale, 'projects.heading')}</h1>
-      <p class="page-intro">{t(locale, 'projects.intro')}</p>
-    </header>
+  <h1 class="sr-only">{t(locale, 'projects.heading')}</h1>
 
-    <div class="prose prose-base md:prose-lg max-w-none">
-      <Content />
-    </div>
-  </article>
+  <!-- Same container as the home page, so the text column has the same width and edges. -->
+  <div class="main-container">
+    <section class="section">
+      <p class="page-intro">{t(locale, 'projects.intro')}</p>
+
+      <div class="prose prose-base md:prose-lg max-w-none projects-body">
+        <Fragment set:html={html} />
+      </div>
+    </section>
+  </div>
 
   <Footer slot="footer" />
 </BaseLayout>
 
 <style>
-  /* Same inset as the post header in ContentPost, so the heading lines up with the body text. */
-  .projects-header {
-    color: var(--color-text-on-dark);
-    padding: 0 var(--spacing-6);
+  /* Global .prose is padded for posts; here it shares the home page's edges instead. */
+  .projects-body {
+    padding: 0;
   }
 
-  @media (max-width: 768px) {
-    .projects-header {
-      padding: 0 var(--spacing-4);
-    }
+  /* The intro paragraph's margin already separates it from the first project. */
+  .projects-body :global(> :first-child) {
+    margin-top: var(--spacing-8);
   }
 
-  /* .prose's own padding already separates the intro from the first project. */
-  .prose :global(> :first-child) {
-    margin-top: 0;
+  /* ## and ### sections are collapsed <details> (see src/lib/collapsible-sections.ts). */
+  .prose :global(.collapsible-section) {
+    margin: var(--spacing-2) 0;
   }
 
-  .projects-header h1 {
-    margin-bottom: var(--spacing-4);
+  .prose :global(.collapsible-section > summary) {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
   }
+
+  .prose :global(.collapsible-section > summary::-webkit-details-marker) {
+    display: none;
+  }
+
+  /* Chevron that points right when closed and down when open. */
+  .prose :global(.collapsible-section > summary::before) {
+    content: '';
+    flex: none;
+    width: 0.5em;
+    height: 0.5em;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform 0.15s ease;
+  }
+
+  .prose :global(.collapsible-section[open] > summary::before) {
+    transform: rotate(45deg);
+  }
+
+  .prose :global(.collapsible-section > summary:hover),
+  .prose :global(.collapsible-section > summary:focus-visible) {
+    color: var(--color-interactive);
+  }
+
+  .prose :global(.collapsible-section > summary > :is(h2, h3)) {
+    margin: var(--spacing-2) 0;
+    color: inherit;
+  }
+
+  /* A project's contents (intro and its ### sections) sit under its heading text, past the chevron. */
+  .prose :global(.collapsible-h2 > :not(summary)) {
+    margin-left: var(--spacing-6);
+  }
+
 </style>
