@@ -33,3 +33,6 @@ build.log
 
 # private content checkout (CI checks it out here; locally it lives in ../personal-website-content)
 content/
+
+# wrangler local state (wrangler dev, local R2)
+.wrangler/

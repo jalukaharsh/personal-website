@@ -68,6 +68,19 @@ pushes to this repo and on `content-updated` dispatches sent by the content repo
 Secrets it needs: `CONTENT_DEPLOY_KEY` (read-only deploy key on the content repo),
 `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
 
+### Files (PDFs, posters, slides)
+
+Large files live in the Cloudflare R2 bucket `personal-website-files`, not in git. The Worker in
+`worker/index.js` serves them at `/files/<key>`; everything else is the static site. To add one:
+
+```sh
+npx wrangler r2 object put personal-website-files/<key> --file <path> --content-type application/pdf --remote
+```
+
+and link to `/files/<key>` from any post or page. `/files/` links aren't checked by the link
+validator, and `npm run dev` doesn't serve them; `npx wrangler dev` does, from a local bucket
+(fill it with the same command using `--local`).
+
 ## Learn More
 
 - [Astro Documentation](https://docs.astro.build)

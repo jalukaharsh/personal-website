@@ -1,7 +1,18 @@
 {
   "name": "personal-website",
   "compatibility_date": "2026-01-16", // Update to the day you deploy
+  // Only /files/* runs the Worker (served from R2); everything else is the static site in ./dist.
+  "main": "worker/index.js",
   "assets": {
-    "directory": "./dist"
-  }
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/files/*"]
+  },
+  // PDFs and other large files live in R2, not git. See worker/index.js.
+  "r2_buckets": [
+    {
+      "binding": "FILES",
+      "bucket_name": "personal-website-files"
+    }
+  ]
 }
